@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF--8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tugas SIG - Perbandingan Proyeksi</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <style>
+      body {
+        font-family: sans-serif;
+        margin: 1em;
+      }
+      .map-container {
+        display: flex;
+        gap: 1em;
+      }
+      .map-wrapper {
+        flex: 1;
+      }
+      .map {
+        width: 100%;
+        height: 500px;
+        border: 1px solid #ccc;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Perbandingan Proyeksi Peta</h1>
+    <div class="map-container">
+      <div class="map-wrapper">
+        <h3>Peta 1: Web Mercator (EPSG:3857)</h3>
+        <div id="mapMercator" class="map"></div>
+      </div>
+      <div class="map-wrapper">
+        <h3>Peta 2: Geographic WGS84 (EPSG:4326)</h3>
+        <div id="mapWGS84" class="map"></div>
+      </div>
+    </div>
+
+    <script>
+      const centerView = [-6.84511, 106.72166];
+      const zoomLevel = 15;
+
+      var map1 = L.map("mapMercator").setView(centerView, zoomLevel);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "© OpenStreetMap contributors",
+      }).addTo(map1);
+
+      var map2 = L.map("mapWGS84", {
+        crs: L.CRS.EPSG4326,
+      }).setView(centerView, zoomLevel);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "© OpenStreetMap contributors",
+      }).addTo(map2);
+
+      fetch("map.geojson")
+        .then((response) => response.json())
+        .then((data) => {
+          const onEachFeature = function (feature, layer) {
+            if (feature.properties) {
+              const propKeys = Object.keys(feature.properties);
+              if (propKeys.length > 0) {
+                layer.bindPopup("<b>" + propKeys[0] + "</b>");
+              }
+            }
+          };
+
+          L.geoJSON(data, { onEachFeature: onEachFeature }).addTo(map1);
+          L.geoJSON(data, { onEachFeature: onEachFeature }).addTo(map2);
+        });
+    </script>
+  </body>
+</html>
